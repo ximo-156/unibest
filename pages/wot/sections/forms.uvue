@@ -23,6 +23,12 @@ import WdSwitch from '@wot-ui/x/components/wd-switch/wd-switch.vue'
 import WdTextarea from '@wot-ui/x/components/wd-textarea/wd-textarea.vue'
 import WdUpload from '@wot-ui/x/components/wd-upload/wd-upload.vue'
 
+defineOptions({
+  // #ifdef VUE3-VAPOR
+  styleIsolation: 'app',
+  // #endif
+})
+
 const form = ref<FormInstance | null>(null)
 const verify = ref<SlideVerifyInstance | null>(null)
 const model = reactive({ nickname: '本地示例', notes: '' })

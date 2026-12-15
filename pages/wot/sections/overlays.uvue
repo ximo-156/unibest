@@ -18,6 +18,12 @@ import WdTooltip from '@wot-ui/x/components/wd-tooltip/wd-tooltip.vue'
 import WdTour from '@wot-ui/x/components/wd-tour/wd-tour.vue'
 import WdVideoPreview from '@wot-ui/x/components/wd-video-preview/wd-video-preview.vue'
 
+defineOptions({
+  // #ifdef VUE3-VAPOR
+  styleIsolation: 'app',
+  // #endif
+})
+
 const popup = ref(false)
 const overlay = ref(false)
 const sheet = ref(false)

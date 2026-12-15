@@ -31,6 +31,12 @@ import WdText from '@wot-ui/x/components/wd-text/wd-text.vue'
 import WdTransition from '@wot-ui/x/components/wd-transition/wd-transition.vue'
 import WdWatermark from '@wot-ui/x/components/wd-watermark/wd-watermark.vue'
 
+defineOptions({
+  // #ifdef VUE3-VAPOR
+  styleIsolation: 'app',
+  // #endif
+})
+
 const clicks = ref(0)
 const showTransition = ref(false)
 const showCanvas = ref(false)

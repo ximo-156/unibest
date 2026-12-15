@@ -29,6 +29,12 @@ import WdTabbarItem from '@wot-ui/x/components/wd-tabbar-item/wd-tabbar-item.vue
 import WdTable from '@wot-ui/x/components/wd-table/wd-table.vue'
 import WdTableColumn from '@wot-ui/x/components/wd-table-column/wd-table-column.vue'
 
+defineOptions({
+  // #ifdef VUE3-VAPOR
+  styleIsolation: 'app',
+  // #endif
+})
+
 const message = ref('导航只更新本地文案，不跳转路由')
 const tabbar = ref<string | number>('home')
 const sidebar = ref<string | number>('one')

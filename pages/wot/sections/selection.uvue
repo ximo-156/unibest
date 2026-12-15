@@ -18,6 +18,12 @@ import WdSelectPicker from '@wot-ui/x/components/wd-select-picker/wd-select-pick
 import WdTab from '@wot-ui/x/components/wd-tab/wd-tab.vue'
 import WdTabs from '@wot-ui/x/components/wd-tabs/wd-tabs.vue'
 
+defineOptions({
+  // #ifdef VUE3-VAPOR
+  styleIsolation: 'app',
+  // #endif
+})
+
 const minDate = new Date(2026, 11, 1).getTime()
 const maxDate = new Date(2026, 11, 31, 23, 59, 59).getTime()
 const initialDate = new Date(2026, 11, 3, 12, 0).getTime()
