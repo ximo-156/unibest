@@ -27,11 +27,18 @@ Preparation validates page/subpackage roots, duplicates, missing configured page
 | `pnpm dev`, `pnpm dev:h5` | Launch the root Web project through HBuilderX; use its printed URL. |
 | `pnpm dev:app`, `pnpm dev:app-android`, `pnpm vapor:open` | Open the root project; choose device/run actions in HBuilderX. |
 | `pnpm vapor:check:web`, `pnpm vapor:check:android` | Compile-only checks, without publication or packaging. |
+| `pnpm vapor:check:mp-weixin`, `pnpm vapor:check:mp-alipay` | Compile-only mini-program checks through HBuilderX 5.39 (uni-app x VDOM path; Vapor is forced off for `mp-*`). |
 | `pnpm build`, `pnpm build:h5`, `pnpm vapor:build:web` | Formal Web publication. |
 | `pnpm build:app`, `pnpm build:app-android` | Formal Android pack, potentially submitting a remote job. |
 | `pnpm vapor:precheck:android` | Contact the packaging service using production configuration, matching formal pack. |
 
 Release/packaging/precheck operations require a separate explicit request and appropriate AppID access. They are not part of adaptation verification.
+
+Platform support in HBuilderX **5.39** (bundled compiler `5.39.2026120821.0734`):
+
+- App and Web use the Vapor/steam compiler (`编译器版本：5.39（uni-app x）蒸汽模式`); `pnpm vapor:check:android` covers the Android compile check.
+- WeChat and Alipay mini-programs compile through the uni-app x mini-program path (`编译器版本：5.39（uni-app x）`, without steam mode). HBuilderX 5.39 still force-disables Vapor on every `mp-*` platform (`uni-cli-shared/dist/hbx/alias.js`: `小程序仍关闭 Vapor`), so `VUE3-VAPOR` is false there.
+- Other mini-program platforms (Baidu, Toutiao, QQ, Kuaishou, Lark, JD, XHS), quickapp (`quickapp-webview-*`) and similar targets are rejected by the installed HBuilderX 5.39 CLI with `项目 ... 是 uni-app x 项目，暂不支持`; they require a legacy uni-app (non-uni-app-x) project/toolchain and are outside this branch's current configuration.
 
 CLI result handling requires action-specific success. It recognizes explicit Chinese/English and structured JSON failures even after exit code zero. UTF-8 decoding is incremental; bounded semantic status markers survive verbose logs. Oversized incomplete log lines fail closed instead of losing a possible error. A Vite ready/stop message is insufficient for a compile check; a packaging task submission is insufficient for packaging completion.
 
@@ -39,6 +46,7 @@ CLI result handling requires action-specific success. It recognizes explicit Chi
 
 - [manifest.config.ts](manifest.config.ts) directly declares Vapor bytecode, TypeScript scripts and style isolation v2. Use `web.router`; environment paths resolve from the repository root.
 - [vite.config.ts](vite.config.ts) retains page metadata and Vue/uni-app/hook auto-import support. Automatic component/layout wrapping and `@uni-ku/root` are not installed; import/render components, layouts and tabbar explicitly. Classic `z-paging` and CLI feature integrations remain independently unverified.
+- Mini-program compatibility keeps Wot UI X behind `VUE3-VAPOR`: [fg-page.uvue](components/fg-page/fg-page.uvue), [useWotPage.ts](hooks/useWotPage.ts), [TabbarItem.uvue](tabbar/TabbarItem.uvue) and [pages/wot/index.uvue](pages/wot/index.uvue) import/render Wot components only on Vapor targets; mini-programs use native uni-app views and the gallery shows a fallback notice. Components using app-level UnoCSS classes declare `styleIsolation: 'app'` unconditionally so the mini-program compiler imports `app.wxss`/`app.acss` into component stylesheets. The login page's `v-bind="webStatusAttributes"` is compiled for H5 only because the uni-app x mini-program compiler rejects object `v-bind`.
 - [http.ts](http/http.ts) explicitly prepares Vapor requests. APP does not send unsupported `dataType`/`responseType` options. HTTP response envelopes, Token/user state, storage and upload callbacks are validated before use.
 - Single-token 401 clears local state and navigates to the registered [login page](pages/login/index.uvue); it does not call backend logout recursively. Double-token requests share a per-session refresh queue, settle every waiter and replay at most once. Session versions prevent stale refresh/login/logout/401 responses from overwriting or clearing a newer session, including when the backend returns the same Token string.
 - Login uses the existing `/auth/login` + `/user/info` contract. No backend or test account was provisioned. The form prevents duplicate submit, keeps password whitespace intact, validates after interaction, and allows only registered local return pages after checking role permissions. Automatic expiry redirects preserve the page path without copying sensitive query parameters.
@@ -58,6 +66,8 @@ The home page no longer uses the unsupported `text-indent` utility. Login uses V
 
 `@wot-ui/x@2.5.1` is the official uni-app x Vapor component library (102 public components; `wd-portal-host` is an internal runtime host and is excluded). It is installed from npm and every use site imports the independent `.vue` file explicitly; pages stay `.uvue`.
 
+On non-Vapor mini-program builds (`VUE3-VAPOR` false) the page graph does not import Wot UI X `.vue` components; the easycom map stays in `pages.json` for Vapor targets and the gallery renders a Vapor-only notice. The mini-program compiler rejects object `v-bind`, and resolving Wot's native `<loading>` hits an HBuilderX 5.39 `lib-x/uniloading.vue` parse failure, so non-Vapor targets intentionally avoid Wot components instead of compiling them.
+
 - [`wot.config.ts`](wot.config.ts) maps the exact public `wd-*` tags for easycom. Keep the explicit list: the official `^wd-(.*)` wildcard also matches internal children such as `wd-key`, resolves them to nonexistent public paths and fails Android compilation.
 - [`components/fg-page/fg-page.uvue`](components/fg-page/fg-page.uvue) wraps pages with `wd-config-provider` (theme from [`theme.ts`](theme.ts)), the page root and the Toast/Dialog/Notify hosts. [`hooks/useWotPage.ts`](hooks/useWotPage.ts) provides the RootPortal page root and closes feedback when the page hides.
 - Login keeps the existing native `input`/`button` controls inside the `fg-page` hosts: 2.5.1 `wd-input` compiles its inner control to an unresolved `v-uni-input` on Vapor Web, so the field cannot be typed into there; Wot form controls stay in the gallery, where both targets compile even though their Vapor Web runtime is also upstream-broken. The form now uses plain `@submit` because `.prevent` throws on the Vapor Web `uni-form` event. The custom tabbar's `uiLib` branch renders `wd-icon`.
@@ -71,21 +81,24 @@ On 2026-12-03, an interactive Web pass (headless Chrome for Testing, 390×844, l
 
 ## Current root-project validation
 
-Rechecked on 2026-12-09 with HBuilderX **5.39** (bundled compiler `5.39.2026120821.0734`). The 2026-12-03 Web/Android compile checks passed on 5.34; those and the earlier subproject results are historical, not substitutes for the checks below.
+Rechecked on 2026-12-15 with HBuilderX **5.39** (bundled compiler `5.39.2026120821.0734`) after the mini-program compatibility changes. The 2026-12-03 Web/Android compile checks passed on 5.34; those and the earlier subproject results are historical, not substitutes for the checks below.
 
 | Check | Actual result |
 | --- | --- |
 | Root prepare | Passed — **5 pages** (index, about, me, login, Wot gallery); 0 subpackages. No subproject generated. |
 | HBuilderX 5.39 Web compile | Passed — explicit `项目 unibest 编译成功。`; no browser interaction tested. |
 | HBuilderX 5.39 Android compile | Passed — Vapor bytecode, five pages, explicit `项目 unibest 编译成功。`; **four** native CSS warnings (`row-gap` and `column-gap` for each of `gap-2`/`gap-4`). |
+| HBuilderX 5.39 WeChat mini-program compile (`pnpm vapor:check:mp-weixin`) | Passed — explicit `项目 unibest 编译成功。`; `5.39（uni-app x）` without steam mode, `VUE3-VAPOR` false; Wot UI X imports are excluded by conditional compilation; emits existing `[unocss] failed to load icon "-"` warning. |
+| HBuilderX 5.39 Alipay mini-program compile (`pnpm vapor:check:mp-alipay`) | Passed — explicit `项目 unibest 编译成功。`; same non-Vapor mini-program path and warning. |
+| Other mini-programs and quickapp | Rejected by HBuilderX 5.39 CLI with `项目 ... 是 uni-app x 项目，暂不支持` for mp-baidu, mp-toutiao, mp-qq, mp-kuaishou, mp-lark, mp-jd, mp-xhs and quickapp-webview-huawei. |
 | Application tests | Passed — **17 suites / 147 tests**, including tabbar regressions for repeated storage writes and page reads. |
-| Toolchain tests | Passed — **47 tests**, including numeric version boundaries, prepare fixtures, CLI output handling, and inventory checks for the 102 public Wot components. |
+| Toolchain tests | Passed — **48 tests**, including numeric version boundaries, prepare fixtures, CLI output handling, mini-program compile result classification, and inventory checks for the 102 public Wot components. |
 | Type check | Passed — 0 diagnostics. |
-| Targeted ESLint | Passed — changed tabbar and Vapor toolchain code/tests. |
-| Whole-repository ESLint | Failed — **810 errors / 63 warnings** in existing legacy code: [customize-tab-bar/index.js](customize-tab-bar/index.js), [lime-echart hook](packages/cli/features/lime-echart/files/src/pages-demo/hooks/useEcharts.ts), [ucharts feature](packages/cli/features/ucharts/), [CLI tsconfig](packages/cli/tsconfig.json), [bump-version.js](scripts/bump-version.js). |
-| Whitespace check | Passed — `git diff HEAD --check`. |
+| Targeted ESLint | Passed — changed page/component/hook/tabbar/scripts/tests files. |
+| Whole-repository ESLint | Not rerun this pass; previous documented result — **810 errors / 63 warnings** in existing legacy code: [customize-tab-bar/index.js](customize-tab-bar/index.js), [lime-echart hook](packages/cli/features/lime-echart/files/src/pages-demo/hooks/useEcharts.ts), [ucharts feature](packages/cli/features/ucharts/), [CLI tsconfig](packages/cli/tsconfig.json), [bump-version.js](scripts/bump-version.js). |
+| Whitespace check | Passed — `git diff --check`. |
 | Formal publication, packaging or remote precheck | Not run. |
-| Browser smoke on 5.39, real-device, visual parity, real-account auth/upload, iOS/HarmonyOS/mini-program acceptance | Not verified in this pass. |
+| Browser smoke on 5.39, real-device, visual parity, real-account auth/upload, iOS/HarmonyOS and mini-program runtime acceptance | Not verified in this pass; mini-program results above are compile-only. |
 
 Vitest uses Vue/jsdom and does not apply uni-app condition compilation. HBuilderX checks only compile the maintained entry graph; helper tests use mocks and fixture data. Browser autofill/keyboard/accessibility behavior, FileSystemManager and real backend sessions still need browser/device acceptance. Prepare continues to print the documented native-icon limitation, and the local Node runner reports proxy/Baseline-data notices; these are not native compiler errors.
 

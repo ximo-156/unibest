@@ -13,6 +13,8 @@ const commands = {
   'build:web': ['publish', 'web', '--project', project],
   'check:web': ['launch', 'web', '--compile', 'true', '--project', project],
   'check:android': ['launch', 'app-android', '--compile', 'true', '--project', project],
+  'check:mp-weixin': ['launch', 'mp-weixin', '--compile', 'true', '--project', project],
+  'check:mp-alipay': ['launch', 'mp-alipay', '--compile', 'true', '--project', project],
   'precheck:android': ['pack', '--project', project, '--platform', 'android', '--precheck', 'true'],
 }
 const action = process.argv[2]

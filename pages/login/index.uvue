@@ -82,9 +82,16 @@ async function handleSubmit() {
             <button id="login-password-toggle" class="mb-5 min-h-12 text-4" :disabled="submitting" @click="showPassword = !showPassword">
               {{ showPassword ? '隐藏密码' : '显示密码' }}
             </button>
+            <!-- #ifdef H5 -->
             <view v-bind="webStatusAttributes" class="mb-4">
               <text v-if="error" class="text-4 text-red-700">{{ error }}</text>
             </view>
+            <!-- #endif -->
+            <!-- #ifndef H5 -->
+            <view class="mb-4">
+              <text v-if="error" class="text-4 text-red-700">{{ error }}</text>
+            </view>
+            <!-- #endif -->
             <button form-type="submit" type="primary" class="min-h-12 text-4" :loading="submitting" :disabled="submitting">
               {{ submitting ? '正在登录…' : '登录' }}
             </button>

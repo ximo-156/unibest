@@ -23,6 +23,8 @@ const SUCCESS_PATTERNS = {
   'dev:web': [/dev server running/iu, /ready in\s*\d+/iu, /启动成功/u],
   'check:web': [/编译成功/u, /compilation successful/iu, /compilation succeeded/iu, /compiled successfully/iu, /compile succeeded/iu],
   'check:android': [/编译成功/u, /compilation successful/iu, /compilation succeeded/iu, /compiled successfully/iu, /compile succeeded/iu],
+  'check:mp-weixin': [/编译成功/u, /compilation successful/iu, /compilation succeeded/iu, /compiled successfully/iu, /compile succeeded/iu],
+  'check:mp-alipay': [/编译成功/u, /compilation successful/iu, /compilation succeeded/iu, /compiled successfully/iu, /compile succeeded/iu],
   'build:web': [/发行成功/u, /发布成功/u, /published successfully/iu, /publication succeeded/iu, /publication successful/iu, /publish succeeded/iu],
   'build:android': [/打包成功/u, /packaged successfully/iu, /packaging succeeded/iu, /packaging successful/iu, /package succeeded/iu],
   'precheck:android': [/预检成功/u, /precheck passed/iu, /precheck succeeded/iu, /precheck successful/iu],

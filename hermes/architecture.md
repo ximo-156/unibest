@@ -60,6 +60,6 @@ unibest/
 
 ## 6. 验收边界
 
-`pnpm vapor:check:web` 和 `pnpm vapor:check:android` 只证明 HBuilderX 编译检查达到成功条件；不证明正式 Web 发布、Android pack、真机、视觉一致性、认证流程或其他平台运行。mini-program、iOS、HarmonyOS 当前未验。
+`pnpm vapor:check:web`、`pnpm vapor:check:android`、`pnpm vapor:check:mp-weixin` 和 `pnpm vapor:check:mp-alipay` 只证明 HBuilderX 编译检查达到成功条件；不证明正式 Web 发布、Android pack、真机、视觉一致性、认证流程或小程序运行时。HBuilderX 5.39 的小程序编译走 uni-app x VDOM（强制关闭 Vapor）；其它小程序平台、快应用、iOS、HarmonyOS 当前未验，其中 5.39 CLI 对其它小程序平台和 quickapp 直接提示 uni-app x 项目暂不支持。
 
 正式发布/打包需要 AppID 权限，验证阶段不应执行。旧独立 `.vapor-project` 方案的测试计数和编译记录不能回填为本根工程迁移结果；当前结果必须由根工程迁移后的实际命令产生。

@@ -58,7 +58,7 @@ describe('Vapor CLI status', () => {
   })
 
   it('accepts compilation with CSS warnings and a routine stop notice', () => {
-    for (const action of ['check:web', 'check:android']) {
+    for (const action of ['check:web', 'check:android', 'check:mp-weixin', 'check:mp-alipay']) {
       assert.equal(classify(action, 'CSS WARNING: text-indent may not be supported\n项目 unibest 编译成功。\n已停止运行...').exitCode, 0)
     }
   })
@@ -78,7 +78,7 @@ describe('Vapor CLI status', () => {
   })
 
   it('requires action-specific explicit success', () => {
-    for (const action of ['prepare', 'open', 'dev:web', 'check:web', 'check:android', 'build:web', 'build:android', 'precheck:android']) {
+    for (const action of ['prepare', 'open', 'dev:web', 'check:web', 'check:android', 'check:mp-weixin', 'check:mp-alipay', 'build:web', 'build:android', 'precheck:android']) {
       assert.equal(classify(action, '').exitCode, 1, action)
     }
     assert.equal(classify('check:web', 'vite dev server running at: http://localhost:9000\nready in 5s').exitCode, 1)
@@ -90,6 +90,13 @@ describe('Vapor CLI status', () => {
     assert.equal(classify('build:web', 'Web 发行成功。').exitCode, 0)
     assert.equal(classify('build:android', 'Android 打包成功。').exitCode, 0)
     assert.equal(classify('precheck:android', 'Android 预检成功。').exitCode, 0)
+    assert.equal(classify('check:mp-weixin', '项目 unibest 编译成功。').exitCode, 0)
+    assert.equal(classify('check:mp-alipay', '项目 unibest 编译成功。').exitCode, 0)
+  })
+
+  it('fails closed when HBuilderX reports the platform is unsupported', () => {
+    for (const action of ['check:mp-weixin', 'check:mp-alipay'])
+      assert.equal(classify(action, '项目 /fixture 是 uni-app x 项目，暂不支持').exitCode, 1)
   })
 
   it('fails closed for unknown actions', () => {
@@ -117,7 +124,7 @@ describe('Vapor CLI status', () => {
       const output = capture.finish()
       assert.ok(output.includes(message))
       assert.ok(output.includes('[vapor-status] success:check:web'))
-      for (const action of ['check:web', 'check:android'])
+      for (const action of ['check:web', 'check:android', 'check:mp-weixin', 'check:mp-alipay'])
         assert.equal(classify(action, output).exitCode, 0)
     }
   })

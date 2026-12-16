@@ -29,7 +29,7 @@
 - 原生 CSS 会清理浏览器 `:root`、转换 `rem` 并提取静态/字面动态类；计算式类名和任意浏览器 CSS 需要独立检查。
 - 原生 `text-indent`、`gap` 可能有 HBuilderX 警告，不能把警告隐瞒成全绿。uni-app x 原生 CSS 不支持 flex `gap`、`min-height: 100%` 和 `display: block`：原生页面间距用子元素 margin，尺寸用 number/pixel 或 `height`。
 - Wot UI X 组件必须从 `@wot-ui/x/components/wd-*/wd-*.vue` 独立导入，easycom 只使用 `wot.config.ts` 的精确公开清单；组件样式默认隔离，演示/局部样式要写在组件自身 `<style>` 中。
-- 样式隔离 2.0 下 `.uvue` 组件默认 `isolated`、页面默认 `app`；使用 App 级 UnoCSS 原子类（`flex`/`p-*` 等）的组件必须在 `defineOptions` 中声明 `styleIsolation: 'app'`（页面也建议显式声明），否则全局原子类不会生效。
+- 样式隔离 2.0 下 `.uvue` 组件默认 `isolated`、页面默认 `app`；使用 App 级 UnoCSS 原子类（`flex`/`p-*` 等）的组件必须在 `defineOptions` 中声明 `styleIsolation: 'app'`（页面也建议显式声明），否则全局原子类不会生效。该声明不要只放进 `#ifdef VUE3-VAPOR`：小程序编译同样需要它，编译器会据此在组件 wxss/acss 中引入 `app.wxss`/`app.acss`。
 - Wot 弹层（Popup/Overlay 等）开启 `lock-scroll` 时，页面必须把 `providePageScrollLock()`/`providePagePortal()` 返回的 `locked` 绑定到实际滚动容器（`scroll-view :direction="locked ? 'none' : 'vertical'"`），不能只展示状态。
 
 ## 5. 状态管理

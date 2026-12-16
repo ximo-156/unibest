@@ -1,13 +1,17 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+// #ifdef VUE3-VAPOR
 import WdButton from '@wot-ui/x/components/wd-button/wd-button.vue'
+// #endif
 import FgPage from '@/components/fg-page/fg-page.uvue'
 import { useWotPage } from '@/hooks/useWotPage'
+// #ifdef VUE3-VAPOR
 import WotVisualSection from './sections/visual.uvue'
 import WotFormsSection from './sections/forms.uvue'
 import WotNavigationSection from './sections/navigation.uvue'
 import WotSelectionSection from './sections/selection.uvue'
 import WotOverlaysSection from './sections/overlays.uvue'
+// #endif
 
 defineOptions({
   // #ifdef VUE3-VAPOR
@@ -33,6 +37,7 @@ const groups: SectionGroup[] = [
 <template>
   <view :id="targetId" class="wot-page">
     <FgPage>
+      <!-- #ifdef VUE3-VAPOR -->
       <scroll-view :direction="locked ? 'none' : 'vertical'" class="h-full">
         <view class="flex flex-col gap-4 p-4">
           <text class="text-lg font-bold">Wot UI X 2.5.1 · 102 个公开组件</text>
@@ -57,6 +62,12 @@ const groups: SectionGroup[] = [
           <text class="text-sm">模板覆盖由 scripts/wot-component-inventory.mjs 检查。各平台渲染、无障碍与真机能力仍需设备验收。</text>
         </view>
       </scroll-view>
+      <!-- #endif -->
+      <!-- #ifndef VUE3-VAPOR -->
+      <view class="p-4">
+        <text class="text-base">Wot UI X 组件示例仅在 Vapor 目标（App / Web）可用，当前平台请使用 uni-app 原生组件。</text>
+      </view>
+      <!-- #endif -->
     </FgPage>
   </view>
 </template>

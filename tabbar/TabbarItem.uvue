@@ -1,12 +1,12 @@
 <script setup lang="ts">
+// #ifdef VUE3-VAPOR
 import WdIcon from '@wot-ui/x/components/wd-icon/wd-icon.vue'
+// #endif
 import type { CustomTabBarItem } from './types'
 import { tabbarStore } from './store'
 
 defineOptions({
-  // #ifdef VUE3-VAPOR
   styleIsolation: 'app',
-  // #endif
 })
 
 defineProps<{
@@ -40,9 +40,11 @@ function getVaporIconByIndex(index: number, item: CustomTabBarItem) {
 
 <template>
   <view class="flex flex-col items-center justify-center">
+    <!-- #ifdef VUE3-VAPOR -->
     <template v-if="item.iconType === 'uiLib'">
       <WdIcon :name="item.icon" :size="isBulge ? 80 : 20" :color="color" />
     </template>
+    <!-- #endif -->
     <template v-if="item.iconType === 'unocss' || item.iconType === 'iconfont'">
       <!-- #ifdef VUE3-VAPOR -->
       <image :src="getVaporIconByIndex(index, item)" mode="scaleToFill" :class="isBulge ? 'h-20 w-20' : 'h-6 w-6'" />

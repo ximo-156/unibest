@@ -1,22 +1,29 @@
 <script setup lang="ts">
+// #ifdef VUE3-VAPOR
 import WdConfigProvider from '@wot-ui/x/components/wd-config-provider/wd-config-provider.vue'
 import WdDialog from '@wot-ui/x/components/wd-dialog/wd-dialog.vue'
 import WdNotify from '@wot-ui/x/components/wd-notify/wd-notify.vue'
 import WdToast from '@wot-ui/x/components/wd-toast/wd-toast.vue'
 import { wotThemeVars } from '@/theme'
+// #endif
 
 defineOptions({
-  // #ifdef VUE3-VAPOR
   styleIsolation: 'app',
-  // #endif
 })
 </script>
 
 <template>
+  <!-- #ifdef VUE3-VAPOR -->
   <WdConfigProvider :theme-vars="wotThemeVars" custom-style="flex: 1; height: 100%;">
     <slot />
     <WdToast />
     <WdDialog />
     <WdNotify />
   </WdConfigProvider>
+  <!-- #endif -->
+  <!-- #ifndef VUE3-VAPOR -->
+  <view style="height: 100%; display: flex; flex-direction: column;">
+    <slot />
+  </view>
+  <!-- #endif -->
 </template>

@@ -43,6 +43,8 @@
     "vapor:build:web": "node ./scripts/run-vapor.mjs build:web",
     "vapor:check:web": "node ./scripts/run-vapor.mjs check:web",
     "vapor:check:android": "node ./scripts/run-vapor.mjs check:android",
+    "vapor:check:mp-weixin": "node ./scripts/run-vapor.mjs check:mp-weixin",
+    "vapor:check:mp-alipay": "node ./scripts/run-vapor.mjs check:mp-alipay",
     "vapor:precheck:android": "node ./scripts/run-vapor.mjs precheck:android",
     "upload:changeset": "pnpm changeset && pnpm changeset version",
     "upload:mp": "node ./scripts/upload-weixin.js",
